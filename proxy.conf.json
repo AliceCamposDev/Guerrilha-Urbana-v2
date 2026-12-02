@@ -1,0 +1,10 @@
+{
+  "/knowledge-api": {
+    "target": "https://rpg-guerrilha-urbana-back-fastapi.vercel.app",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/knowledge-api": ""
+    }
+  }
+}

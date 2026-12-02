@@ -1,46 +1,68 @@
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-title>App de Senha do Maia</ion-title>
+<ion-header [translucent]="true">
+  <ion-toolbar color="dark">
+    <ion-title>Guerrilha Urbana</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <form (ngSubmit)="login()" [formGroup]="credentials">
-    <ion-item fill="solid" class="ion-margin-bottom">
-      <ion-input
-        type="email"
-        placeholder="Email"
-        formControlName="email"
-      ></ion-input>
-      <ion-note
-        slot="error"
-        *ngIf="(email.dirty || email.touched) && 
-email.errors"
-        >Email inválido</ion-note
-      >
-    </ion-item>
-    <ion-item fill="solid" class="ion-margin-bottom">
-      <ion-input
-        type="password"
-        placeholder="Password"
-        formControlName="password"
-      ></ion-input>
-      <ion-note
-        slot="error"
-        *ngIf="(password.dirty || password.touched) 
-&& password.errors"
-        >Senhas de seis caracteres</ion-note
-      >
-    </ion-item>
-    <ion-button type="submit" expand="block" [disabled]="!credentials.valid"
-      >Log in</ion-button
-    >
-    <ion-button
-      type="button"
-      expand="block"
-      color="secondary"
-      (click)="register()"
-      >Criar conta</ion-button
-    >
-  </form>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="login-container">
+    <ion-card class="login-card">
+      <ion-card-header>
+        <ion-card-title>Acesso</ion-card-title>
+        <ion-card-subtitle>Entre na sua conta ou crie um cadastro</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <form (ngSubmit)="login()" [formGroup]="credentials" novalidate>
+          <ion-input
+            class="ion-margin-bottom"
+            type="email"
+            label="E-mail"
+            labelPlacement="floating"
+            fill="outline"
+            autocomplete="email"
+            placeholder="seu@email.com"
+            formControlName="email"
+            [errorText]="emailError"
+          ></ion-input>
+
+          <ion-input
+            class="ion-margin-bottom"
+            type="password"
+            label="Senha"
+            labelPlacement="floating"
+            fill="outline"
+            autocomplete="current-password"
+            placeholder="Mínimo de 6 caracteres"
+            formControlName="password"
+            [errorText]="passwordError"
+          >
+            <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+          </ion-input>
+
+          <ion-button
+            type="submit"
+            expand="block"
+            color="danger"
+            class="ion-margin-top"
+            [disabled]="credentials.invalid || isSubmitting"
+          >
+            Entrar
+          </ion-button>
+
+          <ion-button
+            type="button"
+            expand="block"
+            fill="outline"
+            color="medium"
+            class="ion-margin-top"
+            [disabled]="credentials.invalid || isSubmitting"
+            (click)="register()"
+          >
+            Criar conta
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </div>
 </ion-content>

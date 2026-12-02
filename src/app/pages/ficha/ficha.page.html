@@ -1,19 +1,32 @@
 <ion-header [translucent]="true">
   <ion-toolbar color="dark">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
     <ion-title>Ficha do Guerrilheiro Urbano</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="salvar()" title="Salvar ficha">
+      <ion-button (click)="limpar()" title="Criar nova ficha" aria-label="Criar nova ficha">
+        <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="salvar()" title="Salvar ficha" aria-label="Salvar ficha">
         <ion-icon slot="icon-only" name="save-outline"></ion-icon>
       </ion-button>
-      <ion-button (click)="limpar()" title="Nova ficha">
-        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
-      </ion-button>
+      @if (personagemAtivo()) {
+        <ion-button
+          color="danger"
+          (click)="excluir()"
+          title="Excluir ficha"
+          aria-label="Excluir ficha"
+        >
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        </ion-button>
+      }
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-  <form [formGroup]="fichaForm" (ngSubmit)="salvar()">
+  <form [formGroup]="fichaForm" (ngSubmit)="salvar()" class="ficha-wrapper">
 
     <!-- IDENTIDADE -->
     <ion-card>
@@ -24,9 +37,10 @@
         <ion-grid class="ion-no-padding">
           <ion-row>
             <ion-col size="12" size-md="6">
-              <ion-input formControlName="nome" label="Nome civil"
+              <ion-input formControlName="nome" label="Nome civil *"
                 labelPlacement="floating" fill="outline"
-                placeholder="Nome completo"></ion-input>
+                placeholder="Nome completo"
+                [errorText]="nomeError"></ion-input>
             </ion-col>
             <ion-col size="12" size-md="6">
               <ion-input formControlName="codinome" label="Codinome"
@@ -65,11 +79,13 @@
       <ion-card-content>
         <ion-grid class="ion-no-padding" formGroupName="atributos">
           <ion-row>
-            <ion-col *ngFor="let attr of atributosList" size="6" size-md="4">
-              <ion-input type="number" [formControlName]="attr.key"
-                [label]="attr.label" labelPlacement="stacked"
-                fill="outline" min="0" max="10"></ion-input>
-            </ion-col>
+            @for (attr of atributosList; track attr.key) {
+              <ion-col size="6" size-md="4">
+                <ion-input type="number" [formControlName]="attr.key"
+                  [label]="attr.label" labelPlacement="stacked"
+                  fill="outline" min="0" max="10"></ion-input>
+              </ion-col>
+            }
           </ion-row>
         </ion-grid>
       </ion-card-content>
@@ -120,25 +136,26 @@
       <ion-card-content>
         <div formArrayName="pericias">
           <ion-grid class="ion-no-padding">
-            <ion-row
-              *ngFor="let ctrl of pericias.controls; let i = index"
-              [formGroupName]="i">
-              <ion-col size="7">
-                <ion-input formControlName="nome" label="Perícia"
-                  labelPlacement="floating" fill="outline"
-                  placeholder="Nome da perícia"></ion-input>
-              </ion-col>
-              <ion-col size="3">
-                <ion-input type="number" formControlName="valor" label="Nível"
-                  labelPlacement="floating" fill="outline"></ion-input>
-              </ion-col>
-              <ion-col size="2" class="ion-align-self-center ion-text-center">
-                <ion-button fill="clear" color="danger"
-                  (click)="removerPericia(i)">
-                  <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-                </ion-button>
-              </ion-col>
-            </ion-row>
+            @for (ctrl of pericias.controls; track ctrl; let i = $index) {
+              <ion-row [formGroupName]="i" class="pericia-row">
+                <ion-col size="12" size-sm="7">
+                  <ion-input formControlName="nome" label="Perícia"
+                    labelPlacement="floating" fill="outline"
+                    placeholder="Nome da perícia"></ion-input>
+                </ion-col>
+                <ion-col size="8" size-sm="3">
+                  <ion-input type="number" formControlName="valor" label="Nível"
+                    labelPlacement="floating" fill="outline"></ion-input>
+                </ion-col>
+                <ion-col size="4" size-sm="2" class="ion-align-self-center ion-text-center">
+                  <ion-button fill="clear" color="danger"
+                    aria-label="Remover perícia"
+                    (click)="removerPericia(i)">
+                    <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                  </ion-button>
+                </ion-col>
+              </ion-row>
+            }
           </ion-grid>
         </div>
 
@@ -177,9 +194,35 @@
       </ion-card-content>
     </ion-card>
 
-    <ion-button expand="block" color="danger" type="submit" class="botao-salvar">
-      <ion-icon slot="start" name="save-outline"></ion-icon>
-      Salvar Ficha
-    </ion-button>
+    <div class="acoes-ficha">
+      <ion-button expand="block" color="danger" type="submit" class="botao-salvar">
+        <ion-icon slot="start" name="save-outline"></ion-icon>
+        {{ personagemAtivo() ? 'Atualizar Ficha' : 'Salvar Ficha' }}
+      </ion-button>
+
+      <ion-button
+        expand="block"
+        fill="outline"
+        color="medium"
+        type="button"
+        (click)="limpar()"
+      >
+        <ion-icon slot="start" name="add-outline"></ion-icon>
+        Nova Ficha
+      </ion-button>
+
+      @if (personagemAtivo()) {
+        <ion-button
+          expand="block"
+          fill="outline"
+          color="danger"
+          type="button"
+          (click)="excluir()"
+        >
+          <ion-icon slot="start" name="trash-outline"></ion-icon>
+          Excluir Ficha
+        </ion-button>
+      }
+    </div>
   </form>
 </ion-content>

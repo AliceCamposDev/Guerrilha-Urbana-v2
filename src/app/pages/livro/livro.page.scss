@@ -1,0 +1,50 @@
+.livro-wrapper { max-width: 1040px; margin: 0 auto 36px; }
+
+ion-card { --background: var(--gu-surface); border-radius: 12px; margin: 12px 0; box-shadow: var(--gu-shadow); }
+.capa-card { border-top: 4px solid var(--gu-accent); }
+.capa-card ion-card-title { font-size: 1.35rem; font-weight: 800; color: var(--gu-accent); }
+.capa-card ion-searchbar { padding: 0 0 10px; --border-radius: 10px; }
+
+.indice-chips, .simulador-resultados, .proficiencia-chips, .todos-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.indice-chips ion-chip { cursor: pointer; margin: 0; }
+.proficiencia-chips, .todos-chips { margin-top: 8px; }
+.vazio-busca { text-align: center; padding: 24px; color: var(--ion-color-medium); font-style: italic; }
+
+.capitulo-card { border-left: 4px solid var(--gu-accent); }
+.capitulo-card ion-card-title { font-size: 1.12rem; font-weight: 800; text-transform: uppercase; color: var(--gu-accent); }
+
+.texto-livro { line-height: 1.7; font-size: 0.95rem; }
+.texto-livro p { margin: 0 0 12px; }
+.texto-livro h3 { margin: 22px 0 10px; font-size: 0.98rem; font-weight: 800; text-transform: uppercase; color: var(--gu-accent); }
+.texto-livro blockquote { margin: 14px 0; padding: 10px 14px; border-left: 4px solid var(--gu-accent); background: var(--gu-accent-soft); border-radius: 0 8px 8px 0; font-style: italic; }
+.texto-livro code { background: var(--gu-subtle); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+
+.lista-destaque { margin: 8px 0 14px; padding-left: 20px; }
+.lista-destaque li { margin-bottom: 6px; }
+.lista-compacta { margin: 8px 0 0; padding-left: 18px; }
+.lista-compacta li { margin-bottom: 4px; }
+
+.regras-grid, .setores-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; margin: 12px 0; }
+.habilidades-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; margin-top: 12px; }
+.regra-box, .habilidade-card { padding: 12px 14px; border-radius: 10px; background: var(--gu-subtle); border: 1px solid var(--gu-border); }
+.regra-box > strong { display: block; margin-bottom: 4px; color: var(--gu-accent); }
+.regra-box p { margin: 0; font-size: 0.9rem; }
+.habilidade-card h4 { margin: 0 0 8px; font-size: 0.92rem; font-weight: 800; text-transform: uppercase; color: var(--gu-accent); }
+.habilidade-card ul { margin: 0; padding-left: 18px; }
+.habilidade-card li { margin-bottom: 5px; font-size: 0.88rem; }
+
+.simulador-box { margin: 14px 0 18px; padding: 14px; border-radius: 10px; background: var(--gu-accent-soft); border: 1px solid var(--gu-accent-border); }
+.simulador-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+.mdame-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr)); gap: 8px; margin: 12px 0 16px; }
+.mdame-pill { display: flex; flex-direction: column; align-items: center; padding: 10px; border-radius: 10px; background: #1f1f1f; color: #fafafa; border-bottom: 3px solid var(--gu-accent); }
+.mdame-pill strong { font-size: 1.3rem; color: #ef5350; }
+.mdame-pill span { font-size: 0.82rem; font-weight: 600; }
+.nota-tabela { font-size: 0.84rem; color: var(--ion-color-medium); margin-top: -6px !important; }
+
+@media (max-width: 600px) {
+  .indice-chips { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+  .indice-chips ion-chip { flex: 0 0 auto; }
+  .capa-card ion-card-title { font-size: 1.15rem; }
+  .capitulo-card ion-card-title { font-size: 1rem; }
+}

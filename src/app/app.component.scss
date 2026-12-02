@@ -117,3 +117,32 @@ ion-note {
 ion-item.selected {
   --color: var(--ion-color-primary);
 }
+
+ion-list#account-list {
+  border-top: 1px solid var(--ion-background-color-step-150, #d7d8da);
+  margin-top: 12px;
+  padding-top: 8px;
+}
+
+.empty-characters {
+  font-size: 14px;
+  margin-bottom: 0 !important;
+  padding-left: 0 !important;
+}
+
+.characters-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 4px;
+}
+
+ion-split-pane {
+  --side-width: 280px;
+  --side-min-width: 260px;
+  --side-max-width: 300px;
+}
+
+ion-menu ion-item {
+  --min-height: 44px;
+}

@@ -1,5 +1,5 @@
 ion-content {
-  --background: #f4f4f5;
+  --background: var(--gu-bg);
 }
 
 ion-toolbar {
@@ -9,15 +9,20 @@ ion-toolbar {
 
 ion-title {
   font-weight: 700;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
+}
+
+.ficha-wrapper {
+  max-width: 960px;
+  margin: 0 auto;
 }
 
 ion-card {
-  --background: #ffffff;
+  --background: var(--gu-surface);
   border-radius: 12px;
   margin: 12px 0;
-  border-left: 4px solid #b71c1c;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  border-left: 4px solid var(--gu-accent);
+  box-shadow: var(--gu-shadow);
 }
 
 ion-card-title {
@@ -25,7 +30,7 @@ ion-card-title {
   font-weight: 800;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: #b71c1c;
+  color: var(--gu-accent);
 }
 
 ion-input,
@@ -34,27 +39,45 @@ ion-textarea {
   margin-bottom: 6px;
 }
 
-.botao-salvar {
+.pericia-row {
+  margin-bottom: 6px;
+}
+
+.acoes-ficha {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin: 20px 0 32px;
+}
+
+.botao-salvar {
+  margin: 0;
   --border-radius: 10px;
   font-weight: 700;
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
 
-:host-context(.ion-palette-dark),
-:host-context(body.dark) {
-  ion-content {
-    --background: #101010;
+@media (min-width: 640px) {
+  .acoes-ficha {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
   }
 
-  ion-card {
-    --background: #1c1c1c;
-    border-left-color: #ef5350;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+  .acoes-ficha ion-button {
+    flex: 1 1 180px;
+    margin: 0;
+  }
+}
+
+@media (max-width: 576px) {
+  ion-title {
+    font-size: 1rem;
   }
 
-  ion-card-title {
-    color: #ef5350;
+  .pericia-row {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--gu-border);
   }
 }

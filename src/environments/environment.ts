@@ -7,6 +7,8 @@ import { firebaseConfig } from './env.generated';
 export const environment = {
   production: false,
   firebase: firebaseConfig,
+  knowledgeApiUrl: '/knowledge-api',
+  knowledgeDocsUrl: 'https://rpg-guerrilha-urbana-back-fastapi.vercel.app/#/',
 };
 
 /*

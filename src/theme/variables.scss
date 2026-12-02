@@ -1,2 +1,145 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+// Theme tokens & shared page patterns for Guerrilha Urbana (light and dark mode)
+:root {
+  --gu-bg: #f4f4f5;
+  --gu-surface: #ffffff;
+  --gu-accent: #b71c1c;
+  --gu-accent-soft: rgba(183, 28, 28, 0.08);
+  --gu-accent-border: rgba(183, 28, 28, 0.24);
+  --gu-border: rgba(0, 0, 0, 0.09);
+  --gu-subtle: rgba(0, 0, 0, 0.035);
+  --gu-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --gu-bg: #101010;
+    --gu-surface: #1c1c1c;
+    --gu-accent: #ef5350;
+    --gu-accent-soft: rgba(239, 83, 80, 0.16);
+    --gu-accent-border: rgba(239, 83, 80, 0.3);
+    --gu-border: rgba(255, 255, 255, 0.12);
+    --gu-subtle: rgba(255, 255, 255, 0.04);
+    --gu-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+  }
+}
+
+app-grafos,
+app-livro {
+  ion-content {
+    --background: var(--gu-bg);
+  }
+
+  ion-toolbar {
+    --background: #1f1f1f;
+    --color: #fafafa;
+  }
+
+  .markdown-body {
+    line-height: 1.65;
+    font-size: 0.94rem;
+
+    h1,
+    h2,
+    h3 {
+      margin: 14px 0 8px;
+      font-weight: 700;
+      color: var(--gu-accent);
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    blockquote {
+      margin: 10px 0;
+      padding: 8px 12px;
+      border-left: 3px solid var(--gu-accent);
+      background: var(--gu-accent-soft);
+      border-radius: 0 6px 6px 0;
+    }
+
+    code {
+      background: var(--gu-subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+  }
+
+  .tabela-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 8px 0 16px;
+    border-radius: 8px;
+    border: 1px solid var(--gu-border);
+  }
+
+  .tabela-regras {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    min-width: 560px;
+
+    th,
+    td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--gu-border);
+    }
+
+    thead th {
+      background: #1f1f1f;
+      color: #fafafa;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--gu-subtle);
+    }
+
+    .col-dano {
+      font-weight: 800;
+      color: var(--gu-accent);
+      white-space: nowrap;
+    }
+
+    .col-preco {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+  }
+
+  @media (max-width: 600px) {
+    ion-title {
+      font-size: 1rem;
+    }
+
+    .tabela-regras {
+      font-size: 0.8rem;
+
+      th,
+      td {
+        padding: 6px 8px;
+      }
+    }
+  }
+}
+
+app-grafos {
+  .graph-svg { width: 100%; height: 100%; display: block; cursor: grab; }
+  .graph-svg:active { cursor: grabbing; }
+  .graph-edge { stroke: rgba(212, 212, 216, 0.34); stroke-width: 1.6; }
+  .graph-edge.highlighted { stroke: #ef5350; stroke-width: 2.6; }
+  .graph-edge.dimmed { opacity: 0.1; }
+  .graph-node { cursor: pointer; }
+  .graph-node.dimmed { opacity: 0.22; }
+  .node-circle { fill: #e4e4e7; stroke: #b71c1c; stroke-width: 2.2; }
+  .node-halo { fill: rgba(239, 83, 80, 0.25); stroke: #ef5350; stroke-width: 1.5; }
+  .node-label { fill: #f4f4f5; font-size: 11.5px; font-weight: 600; pointer-events: none; paint-order: stroke; stroke: #141417; stroke-width: 3px; }
+  .ghost .node-circle { fill: #3f3f46; stroke: #a1a1aa; stroke-dasharray: 4 3; }
+  .connected .node-circle { fill: #fca5a5; stroke: #ef5350; }
+  .selected .node-circle { fill: #ef5350; stroke: #fff; stroke-width: 2.6; }
+}

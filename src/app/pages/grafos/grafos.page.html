@@ -1,13 +1,392 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>grafos</ion-title>
+  <ion-toolbar color="dark">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Base de Conhecimento</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        (click)="carregarGrafo(true)"
+        [disabled]="isLoading()"
+        title="Recarregar grafo"
+        aria-label="Recarregar grafo"
+      >
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+      <ion-button
+        [href]="apiDocsUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Abrir API FastAPI"
+        aria-label="Abrir API FastAPI"
+      >
+        <ion-icon slot="icon-only" name="open-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">grafos</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="grafos-wrapper">
+    <div class="toolbar-filtros">
+    <ion-searchbar
+      placeholder="Buscar nota no grafo..."
+      [value]="searchTerm()"
+      (ionInput)="onSearchChange($event)"
+      (ionClear)="searchTerm.set('')"
+      debounce="150"
+    ></ion-searchbar>
+
+    <div class="stats-chips">
+      <ion-chip color="danger" outline="true">
+        <ion-icon name="document-text-outline"></ion-icon>
+        <ion-label>{{ stats().total_notes }} notas</ion-label>
+      </ion-chip>
+      <ion-chip color="medium" outline="true">
+        <ion-icon name="git-network-outline"></ion-icon>
+        <ion-label>{{ stats().total_links }} conexões</ion-label>
+      </ion-chip>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <ion-card class="erro-card">
+      <ion-card-content class="erro-content">
+        <ion-icon name="alert-circle-outline" color="danger"></ion-icon>
+        <div>
+          <h3>Erro ao carregar a Base de Conhecimento</h3>
+          <p>{{ errorMessage() }}</p>
+          <ion-button size="small" color="danger" (click)="carregarGrafo(true)">
+            Tentar novamente
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <div class="workspace-grid">
+    <!-- GRAFO INTERATIVO -->
+    <ion-card class="graph-card">
+      <div class="graph-header">
+        <div>
+          <h2>Mapa de Conexões (Vault Obsidian)</h2>
+          <p>Clique em um nó para ler a nota ou arraste para reorganizar</p>
+        </div>
+        <div class="zoom-controls">
+          <ion-button
+            fill="clear"
+            size="small"
+            (click)="zoomIn()"
+            aria-label="Aumentar zoom"
+          >
+            <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+          </ion-button>
+          <ion-button
+            fill="clear"
+            size="small"
+            (click)="zoomOut()"
+            aria-label="Diminuir zoom"
+          >
+            <ion-icon slot="icon-only" name="remove-outline"></ion-icon>
+          </ion-button>
+          <ion-button
+            fill="clear"
+            size="small"
+            (click)="resetView()"
+            aria-label="Centralizar grafo"
+          >
+            <ion-icon slot="icon-only" name="locate-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+
+      <div class="graph-canvas-wrapper">
+        @if (isLoading()) {
+          <div class="graph-loading">
+            <ion-spinner name="crescent" color="danger"></ion-spinner>
+            <p>Carregando nós e conexões do vault...</p>
+          </div>
+        } @else {
+          <svg
+            #graphSvg
+            class="graph-svg"
+            [attr.viewBox]="viewBox()"
+            (wheel)="onWheel($event)"
+            (pointerdown)="onCanvasPointerDown($event)"
+            (pointermove)="onCanvasPointerMove($event)"
+            (pointerup)="onCanvasPointerUp()"
+            (pointerleave)="onCanvasPointerUp()"
+          >
+            <g class="edges-layer">
+              @for (edge of renderedEdges(); track edge.id) {
+                <line
+                  class="graph-edge"
+                  [class.highlighted]="isEdgeHighlighted(edge)"
+                  [class.dimmed]="isEdgeDimmed(edge)"
+                  [attr.x1]="edge.x1"
+                  [attr.y1]="edge.y1"
+                  [attr.x2]="edge.x2"
+                  [attr.y2]="edge.y2"
+                ></line>
+              }
+            </g>
+
+            <g class="nodes-layer">
+              @for (node of nodes(); track node.id) {
+                <g
+                  class="graph-node"
+                  [class.selected]="selectedNodeId() === node.id"
+                  [class.connected]="connectedNodeIds().has(node.id)"
+                  [class.ghost]="!node.exists"
+                  [class.dimmed]="isNodeDimmed(node.id)"
+                  [attr.transform]="'translate(' + node.x + ',' + node.y + ')'"
+                  (pointerdown)="onNodePointerDown($event, node)"
+                  (pointerenter)="hoveredNodeId.set(node.id)"
+                  (pointerleave)="hoveredNodeId.set(null)"
+                >
+                  <title>{{ node.label }} ({{ node.degree }} conexões)</title>
+                  @if (selectedNodeId() === node.id) {
+                    <circle
+                      class="node-halo"
+                      [attr.r]="node.radius + 6"
+                    ></circle>
+                  }
+                  <circle class="node-circle" [attr.r]="node.radius"></circle>
+                  <text
+                    class="node-label"
+                    [attr.y]="node.radius + 16"
+                    text-anchor="middle"
+                  >
+                    {{ formatarRotuloCurto(node.label) }}
+                  </text>
+                </g>
+              }
+            </g>
+          </svg>
+        }
+      </div>
+
+      <div class="graph-legend">
+        <span><i class="dot solid"></i> Nota existente</span>
+        <span><i class="dot ghost"></i> Referência sem arquivo</span>
+        <span><i class="dot active"></i> Selecionada</span>
+      </div>
+    </ion-card>
+
+    <!-- PAINEL DE LEITURA E ÍNDICE -->
+    <ion-card class="inspector-card">
+      <div class="inspector-tabs">
+        <ion-segment [value]="panelTab()" (ionChange)="onTabChange($event)">
+          <ion-segment-button value="nota">
+            <ion-label>Nota</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="lista">
+            <ion-label>Todas ({{ filteredNotesList().length }})</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+      </div>
+
+      <ion-card-content class="inspector-content">
+        @if (panelTab() === 'nota') {
+          @if (selectedNode(); as activeNode) {
+            <div class="note-header">
+              <h2>{{ activeNode.label.trim() }}</h2>
+              @if (activeNode.filepath) {
+                <p class="note-path">{{ activeNode.filepath }}</p>
+              }
+              <div class="note-badges">
+                <ion-badge color="danger">{{ activeNode.degree }} conexões</ion-badge>
+                @if (!activeNode.exists) {
+                  <ion-badge color="medium">Sem conteúdo</ion-badge>
+                }
+              </div>
+            </div>
+
+            @if (isLoadingNote()) {
+              <div class="note-loading">
+                <ion-spinner name="dots" color="danger"></ion-spinner>
+                <span>Buscando conteúdo da nota...</span>
+              </div>
+            } @else if (noteError()) {
+              <p class="note-empty-info">{{ noteError() }}</p>
+            } @else if (parsedNoteBlocks().length > 0) {
+              <div class="markdown-body">
+                @for (block of parsedNoteBlocks(); track $index) {
+                  @switch (block.type) {
+                    @case ('h1') {
+                      <h1>
+                        @for (token of block.tokens; track $index) {
+                          <ng-container
+                            *ngTemplateOutlet="inlineTokenTpl; context: { $implicit: token }"
+                          ></ng-container>
+                        }
+                      </h1>
+                    }
+                    @case ('h2') {
+                      <h2>
+                        @for (token of block.tokens; track $index) {
+                          <ng-container
+                            *ngTemplateOutlet="inlineTokenTpl; context: { $implicit: token }"
+                          ></ng-container>
+                        }
+                      </h2>
+                    }
+                    @case ('h3') {
+                      <h3>
+                        @for (token of block.tokens; track $index) {
+                          <ng-container
+                            *ngTemplateOutlet="inlineTokenTpl; context: { $implicit: token }"
+                          ></ng-container>
+                        }
+                      </h3>
+                    }
+                    @case ('quote') {
+                      <blockquote>
+                        @for (token of block.tokens; track $index) {
+                          <ng-container
+                            *ngTemplateOutlet="inlineTokenTpl; context: { $implicit: token }"
+                          ></ng-container>
+                        }
+                      </blockquote>
+                    }
+                    @case ('li') {
+                      <p class="md-li">
+                        <span class="bullet">•</span>
+                        <span>
+                          @for (token of block.tokens; track $index) {
+                            <ng-container
+                              *ngTemplateOutlet="inlineTokenTpl; context: { $implicit: token }"
+                            ></ng-container>
+                          }
+                        </span>
+                      </p>
+                    }
+                    @case ('hr') {
+                      <hr />
+                    }
+                    @default {
+                      <p>
+                        @for (token of block.tokens; track $index) {
+                          <ng-container
+                            *ngTemplateOutlet="inlineTokenTpl; context: { $implicit: token }"
+                          ></ng-container>
+                        }
+                      </p>
+                    }
+                  }
+                }
+              </div>
+            } @else {
+              <p class="note-empty-info">Esta nota está vazia.</p>
+            }
+
+            @if (
+              selectedConnections().outgoing.length > 0 ||
+              selectedConnections().incoming.length > 0
+            ) {
+              <div class="connections-section">
+                @if (selectedConnections().outgoing.length > 0) {
+                  <h4>
+                    <ion-icon name="arrow-forward-outline"></ion-icon>
+                    Links de saída ({{ selectedConnections().outgoing.length }})
+                  </h4>
+                  <div class="connection-chips">
+                    @for (target of selectedConnections().outgoing; track target.id) {
+                      <ion-chip
+                        [color]="target.exists ? 'danger' : 'medium'"
+                        outline="true"
+                        (click)="selecionarNo(target.id)"
+                      >
+                        <ion-icon name="link-outline"></ion-icon>
+                        <ion-label>{{ target.label.trim() }}</ion-label>
+                      </ion-chip>
+                    }
+                  </div>
+                }
+
+                @if (selectedConnections().incoming.length > 0) {
+                  <h4>
+                    <ion-icon name="arrow-back-outline"></ion-icon>
+                    Citada por ({{ selectedConnections().incoming.length }})
+                  </h4>
+                  <div class="connection-chips">
+                    @for (source of selectedConnections().incoming; track source.id) {
+                      <ion-chip
+                        color="primary"
+                        outline="true"
+                        (click)="selecionarNo(source.id)"
+                      >
+                        <ion-icon name="link-outline"></ion-icon>
+                        <ion-label>{{ source.label.trim() }}</ion-label>
+                      </ion-chip>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          } @else {
+            <p class="note-empty-info">
+              Selecione um nó no grafo para visualizar a nota e suas conexões.
+            </p>
+          }
+        } @else {
+          <ion-list lines="full" class="notes-list">
+            @for (node of filteredNotesList(); track node.id) {
+              <ion-item
+                button
+                detail="false"
+                [class.active-item]="selectedNodeId() === node.id"
+                (click)="selecionarNo(node.id)"
+              >
+                <ion-icon
+                  slot="start"
+                  name="document-text-outline"
+                  [color]="node.exists ? 'danger' : 'medium'"
+                ></ion-icon>
+                <ion-label>
+                  <h3>{{ node.label.trim() }}</h3>
+                  <p>{{ node.filepath || 'Referência sem arquivo' }}</p>
+                </ion-label>
+                <ion-badge slot="end" color="medium">{{ node.degree }}</ion-badge>
+              </ion-item>
+            } @empty {
+              <p class="note-empty-info">Nenhuma nota encontrada para essa busca.</p>
+            }
+          </ion-list>
+        }
+      </ion-card-content>
+    </ion-card>
+  </div>
+  </div>
 </ion-content>
+
+<ng-template #inlineTokenTpl let-token>
+  @switch (token.type) {
+    @case ('bold') {
+      <strong>{{ token.text }}</strong>
+    }
+    @case ('italic') {
+      <em>{{ token.text }}</em>
+    }
+    @case ('code') {
+      <code>{{ token.text }}</code>
+    }
+    @case ('wikilink') {
+      <button
+        type="button"
+        class="wikilink-btn"
+        (click)="abrirWikilink(token.target || token.text)"
+      >
+        {{ token.text }}
+      </button>
+    }
+    @case ('url') {
+      <a [href]="token.target" target="_blank" rel="noopener noreferrer">
+        {{ token.text }}
+      </a>
+    }
+    @default {
+      {{ token.text }}
+    }
+  }
+</ng-template>

@@ -1,19 +1,19 @@
 <ion-app>
-  <ion-split-pane contentId="main-content">
-    <ion-menu contentId="main-content" type="overlay">
+  <ion-split-pane contentId="main-content" when="lg" [disabled]="!currentUser()">
+    <ion-menu contentId="main-content" type="overlay" [disabled]="!currentUser()">
       <ion-content>
         <ion-list id="inbox-list">
           <ion-list-header>Guerrilha Urbana</ion-list-header>
-          <ion-note>RPG</ion-note>
+          <ion-note>{{ currentUser()?.email || 'RPG' }}</ion-note>
 
-          @for (p of appPages; track p; let i = $index) {
+          @for (p of appPages; track p.url) {
             <ion-menu-toggle auto-hide="false">
               <ion-item
-                routerDirection="root"
-                [routerLink]="[p.url]"
+                button
                 lines="none"
                 detail="false"
-                routerLinkActive="selected"
+                [class.selected]="isPageSelected(p.url)"
+                (click)="navegarParaPagina(p.url)"
               >
                 <ion-icon
                   aria-hidden="true"
@@ -28,19 +28,74 @@
         </ion-list>
 
         <ion-list id="labels-list">
-          <ion-list-header>Personagens </ion-list-header>
+          <ion-list-header class="characters-header">
+            <ion-label>Personagens</ion-label>
+            <ion-menu-toggle auto-hide="false">
+              <ion-button
+                fill="clear"
+                size="small"
+                type="button"
+                aria-label="Criar nova ficha"
+                (click)="criarNovaFicha()"
+              >
+                <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+              </ion-button>
+            </ion-menu-toggle>
+          </ion-list-header>
 
-          @for (character of characters; track character) {
+          @for (personagem of personagens(); track personagem.id) {
+            <ion-menu-toggle auto-hide="false">
+              <ion-item
+                button
+                lines="none"
+                detail="false"
+                [class.selected]="isPersonagemSelected(personagem.id)"
+                (click)="abrirPersonagem(personagem.id)"
+              >
+                <ion-icon
+                  aria-hidden="true"
+                  slot="start"
+                  ios="bookmark-outline"
+                  md="bookmark-sharp"
+                ></ion-icon>
+                <ion-label>
+                  <h3>{{ obterNomeExibicao(personagem) }}</h3>
+                  @if (personagem.nome && personagem.codinome) {
+                    <p>{{ personagem.codinome }}</p>
+                  }
+                </ion-label>
+                <ion-button
+                  slot="end"
+                  fill="clear"
+                  color="danger"
+                  size="small"
+                  type="button"
+                  aria-label="Excluir ficha"
+                  (click)="removerPersonagem($event, personagem)"
+                >
+                  <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                </ion-button>
+              </ion-item>
+            </ion-menu-toggle>
+          } @empty {
             <ion-item lines="none">
+              <ion-note class="empty-characters">Nenhum personagem salvo</ion-note>
+            </ion-item>
+          }
+        </ion-list>
+
+        <ion-list id="account-list">
+          <ion-menu-toggle auto-hide="false">
+            <ion-item button lines="none" detail="false" (click)="logout()">
               <ion-icon
                 aria-hidden="true"
                 slot="start"
-                ios="bookmark-outline"
-                md="bookmark-sharp"
+                ios="log-out-outline"
+                md="log-out-sharp"
               ></ion-icon>
-              <ion-label>{{ character }}</ion-label>
+              <ion-label>Sair</ion-label>
             </ion-item>
-          }
+          </ion-menu-toggle>
         </ion-list>
       </ion-content>
     </ion-menu>

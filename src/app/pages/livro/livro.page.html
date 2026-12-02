@@ -1,13 +1,660 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>livro</ion-title>
+  <ion-toolbar color="dark">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Livro — Guerrilha Urbana RPG</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        routerLink="/grafos"
+        title="Abrir Base de Conhecimento"
+        aria-label="Abrir Base de Conhecimento"
+      >
+        <ion-icon slot="icon-only" name="git-network-outline"></ion-icon>
+      </ion-button>
+      <ion-button
+        routerLink="/ficha"
+        title="Ir para Ficha"
+        aria-label="Ir para Ficha"
+      >
+        <ion-icon slot="icon-only" name="document-text-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">livro</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="livro-wrapper">
+    <!-- CAPA / SUMÁRIO -->
+    <ion-card class="capa-card">
+      <ion-card-header>
+        <ion-card-subtitle>Manual do Sistema · Brasil, 1970</ion-card-subtitle>
+        <ion-card-title>Guerrilha Urbana — Livro de Regras</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-searchbar
+          placeholder="Buscar capítulo, regra, arma, perícia ou equipamento..."
+          [value]="busca()"
+          (ionInput)="onBuscaChange($event)"
+          (ionClear)="busca.set('')"
+          debounce="120"
+        ></ion-searchbar>
+
+        <div class="indice-chips">
+          @for (cap of capitulos; track cap.id) {
+            <ion-chip
+              [color]="mostrarCapitulo(cap.id) ? 'danger' : 'medium'"
+              outline="true"
+              (click)="irParaCapitulo(cap.id)"
+            >
+              <ion-label>{{ cap.numero }} · {{ cap.titulo }}</ion-label>
+            </ion-chip>
+          }
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    @if (totalCapitulosVisiveis() === 0) {
+      <ion-card>
+        <ion-card-content class="vazio-busca">
+          Nenhum capítulo corresponde à busca "{{ busca() }}".
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <!-- CAPÍTULO 01: INTRODUÇÃO -->
+    @if (mostrarCapitulo('introducao')) {
+      <ion-card id="cap-introducao" class="capitulo-card">
+        <ion-card-header>
+          <ion-card-subtitle>Capítulo 01</ion-card-subtitle>
+          <ion-card-title>Introdução sobre o Sistema</ion-card-title>
+        </ion-card-header>
+        <ion-card-content class="texto-livro">
+          <p>
+            O ano é 1970. As luzes das grandes metrópoles, como São Paulo, Rio de
+            Janeiro e Belo Horizonte, escondem à sombra uma repressão brutal. As
+            prisões políticas estão cheias, diversos presos estão desaparecidos, o
+            governo militar sufoca a imprensa e a liberdade, e o aparato de
+            segurança do Estado opera com métodos implacáveis e impiedosos.
+          </p>
+          <p>
+            Neste jogo, você não controla apenas um personagem isoladamente, mas
+            gerencia uma pequena célula de militantes junto ao seu grupo.
+          </p>
+
+          <h3>A Causa: Luta, Base e Ideologia</h3>
+          <p>
+            Neste cenário de terrorismo de Estado, sua célula é filiada à
+            <strong>ALN (Ação Libertadora Nacional)</strong>, uma organização real
+            que existiu e lutou durante o período da ditadura militar no Brasil. A
+            sua missão transcende o mero combate físico, ela é ideológica e
+            política:
+          </p>
+          <p>
+            O objetivo central é lutar contra a ditadura militar, mobilizando a
+            população e organizando a classe trabalhadora. As ações de vocês se
+            baseiam na tarefa de base marxista, buscando conscientizar e organizar
+            o povo para a resistência a longo prazo.
+          </p>
+          <p>
+            O jogo é construído sob a égide do
+            <em>Manual do Guerrilheiro Urbano</em>, um livro escrito por Carlos
+            Marighella, que instrui como deve ser a ação de um revolucionário para
+            que lute de maneira eficiente contra a ditadura.
+          </p>
+
+          <h3>Seu Grupo</h3>
+          <p>
+            Vocês são um pequeno coletivo operando a partir de um ou mais
+            acampamentos ou <strong>"aparelhos"</strong>, uma base secreta que
+            requer gestão constante: alimentos, armas, novos militantes, munição,
+            etc.
+          </p>
+          <p>
+            Neste RPG, o desafio não é apenas a missão, mas a sobrevivência do
+            grupo. Os jogadores devem gerenciar recursos essenciais de forma
+            política, como comida, dinheiro e material bélico. Você e seus
+            camaradas podem controlar personagens diferentes em cada missão, mas
+            são responsáveis por criar e manter todos eles. A decisão de qual
+            personagem será enviado para uma tarefa depende de suas perícias e da
+            necessidade política do momento.
+          </p>
+          <blockquote>
+            É importante lembrar que a colaboração de um personagem é crucial para
+            todo o grupo, pois uma vez exposta, a célula se torna frágil e pode
+            sofrer ataques massivos a fim de ser aniquilada pelo Estado.
+          </blockquote>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <!-- CAPÍTULO 02: DEFINIÇÃO -->
+    @if (mostrarCapitulo('definicao')) {
+      <ion-card id="cap-definicao" class="capitulo-card">
+        <ion-card-header>
+          <ion-card-subtitle>Capítulo 02</ion-card-subtitle>
+          <ion-card-title>Uma Definição do Guerrilheiro Urbano</ion-card-title>
+        </ion-card-header>
+        <ion-card-content class="texto-livro">
+          <p>
+            A crise estrutural crônica característica do Brasil de hoje, e sua
+            consequente instabilidade política, são as razões pelo abrupto
+            surgimento da guerra revolucionária no país. A guerra revolucionária se
+            manifesta na forma de guerra de guerrilha urbana, guerra psicológica ou
+            guerrilha rural. O guerrilheiro urbano é um lutador pela libertação de
+            seu país, um amigo de sua gente e da liberdade. A área na qual o
+            guerrilheiro urbano atua são as grandes cidades brasileiras. Também há
+            muitos bandidos, conhecidos como delinquentes, que atuam nas grandes
+            cidades.
+          </p>
+          <p>
+            Muitas vezes assaltos pelos delinquentes são interpretados como ações
+            de guerrilheiros; o guerrilheiro, no entanto, difere radicalmente dos
+            delinquentes. O delinquente se beneficia pessoalmente por suas ações e
+            ataca indiscriminadamente sem distinção entre explorados e exploradores,
+            por isso há tantos homens e mulheres cotidianos entre suas vítimas. O
+            guerrilheiro urbano segue uma meta política e somente ataca o governo,
+            os grandes capitalistas e os imperialistas.
+          </p>
+          <p>
+            Outro elemento igualmente prejudicial como o delinquente, e que também
+            opera no ambiente urbano, é o contrarrevolucionário direitista que cria
+            a confusão, assalta bancos, joga bombas, sequestra, assassina e comete
+            os crimes mais atrozes imagináveis contra os guerrilheiros urbanos, os
+            sacerdotes revolucionários, os estudantes e os cidadãos que se opõem ao
+            fascismo e buscam a liberdade.
+          </p>
+          <p>
+            O guerrilheiro urbano é um inimigo implacável do governo e inflige dano
+            sistemático às autoridades e aos homens que dominam e exercem o poder.
+            O trabalho principal do guerrilheiro urbano é distrair, cansar e
+            desmoralizar os militares, a ditadura militar e as forças repressivas,
+            como também atacar e destruir as riquezas dos norte-americanos, os
+            gerentes estrangeiros e a alta burguesia brasileira.
+          </p>
+          <p>
+            O guerrilheiro urbano não teme desmantelar ou destruir o presente
+            sistema econômico, político e social brasileiro, já que sua meta é
+            ajudar o guerrilheiro rural e colaborar para a criação de um sistema
+            totalmente novo e uma estrutura revolucionária social e política, com
+            os trabalhadores no poder.
+          </p>
+
+          <h3>Leituras Políticas Recomendadas</h3>
+          <p>
+            O guerrilheiro urbano deve ter um mínimo de entendimento político. Para
+            conseguir isto, pode ler trabalhos impressos ou mimeografados como:
+          </p>
+          <ul class="lista-destaque">
+            @for (leitura of leiturasRecomendadas; track leitura) {
+              <li>{{ leitura }}</li>
+            }
+          </ul>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <!-- CAPÍTULO 03: QUALIDADES PESSOAIS & SISTEMA D20 -->
+    @if (mostrarCapitulo('qualidades-sistema')) {
+      <ion-card id="cap-qualidades-sistema" class="capitulo-card">
+        <ion-card-header>
+          <ion-card-subtitle>Capítulo 03</ion-card-subtitle>
+          <ion-card-title>Qualidades Pessoais e Sistema de Regras (d20)</ion-card-title>
+        </ion-card-header>
+        <ion-card-content class="texto-livro">
+          <p>
+            Os militares de carreira ou a polícia governamental têm armas e
+            transportes modernos e podem viajar com liberdade, utilizando a força
+            de seu poder, enquanto o guerrilheiro urbano não tem tais recursos à
+            sua disposição e leva uma vida clandestina. Algumas vezes é uma pessoa
+            sentenciada ou está sob liberdade condicional, e é obrigada a usar
+            documentos falsos. No entanto, o guerrilheiro urbano tem certa vantagem
+            sobre o exército convencional ou sobre a polícia: enquanto a polícia e
+            os militares atuam a favor do inimigo, a quem as pessoas odeiam, o
+            guerrilheiro urbano defende uma causa justa, que é a causa do povo.
+          </p>
+          <p>
+            O guerrilheiro urbano tem que capturar ou desviar armas do inimigo para
+            poder lutar. Devido a que suas armas não são uniformes, já que o que
+            possui foi tomado ou chegou a suas mãos de diferentes formas, vê-se com
+            o problema da variedade de armas, escassez de munições e falta de lugar
+            para treinar o tiro.
+          </p>
+          <p>
+            Estas dificuldades precisam ser superadas, o que força o guerrilheiro
+            urbano a ser imaginativo e criativo. Deve ter
+            <strong>iniciativa, mobilidade, flexibilidade, versatilidade</strong> e
+            comando para qualquer situação.
+          </p>
+          <p>
+            A iniciativa é uma qualidade especialmente indispensável. Nem sempre é
+            possível se antecipar a tudo, e o guerrilheiro não pode deixar-se
+            confundir ou esperar por ordens. Seu dever é atuar, encontrar soluções
+            adequadas para cada problema que encontrar e não se retirar. É melhor
+            cometer erros atuando do que não fazer nada por medo de cometer erros.
+            Sem iniciativa não pode haver guerrilha urbana.
+          </p>
+          <p>
+            Outras qualidades importantes: caminhar bastante; ser resistente à
+            fadiga, fome, chuva e calor; saber se esconder e vigiar; cultivar
+            paciência ilimitada; manter-se calmo nas piores circunstâncias; nunca
+            deixar pistas ou traços. A guerrilha urbana é uma promessa que o
+            guerrilheiro faz a si mesmo. Abaixo de qualquer teoria e quaisquer
+            circunstâncias, a obrigação de todo revolucionário é fazer a revolução.
+          </p>
+
+          <h3>Criação de Ficha e Progressão (Sistema d20)</h3>
+          <div class="regras-grid">
+            <div class="regra-box">
+              <strong>Pontos de Vida (PV)</strong>
+              <p>Começa com <strong>10 PV</strong> no nível 1 e ganha <strong>+1 PV</strong> a cada nível.</p>
+            </div>
+            <div class="regra-box">
+              <strong>Pontos de Habilidade (Nível 1)</strong>
+              <p><strong>4 pontos</strong> para distribuir. Base <strong>0</strong>, variando de <strong>-2 até +4</strong> (reduzir uma habilidade libera pontos para outras).</p>
+            </div>
+            <div class="regra-box">
+              <strong>Perícias Treinadas (Nível 1)</strong>
+              <p>Treinamento em <strong>até 6 perícias</strong> coerentes com a história e experiências do personagem.</p>
+            </div>
+            <div class="regra-box">
+              <strong>Rolagem de Ação</strong>
+              <p><code>1d20 + Habilidade + Proficiência</code> (se treinado na perícia). Habilidades alternativas são incentivadas mediante justificativa narrativa.</p>
+            </div>
+          </div>
+
+          <div class="simulador-box">
+            <div class="simulador-header">
+              <div>
+                <strong>Fórmula de Proficiência:</strong>
+                <code>P(N) = min(⌊(N + 1) / 4⌋ + 2, 6)</code>
+              </div>
+              <div class="simulador-resultados">
+                <ion-badge color="dark">Nível {{ nivelSimulado() }}</ion-badge>
+                <ion-badge color="danger">{{ pvSimulado() }} PV</ion-badge>
+                <ion-badge color="primary">Proficiência +{{ proficienciaSimulada() }}</ion-badge>
+              </div>
+            </div>
+            <ion-range
+              min="1"
+              max="20"
+              step="1"
+              snaps="true"
+              [value]="nivelSimulado()"
+              (ionInput)="onNivelChange($event)"
+              aria-label="Simular nível do personagem"
+            >
+              <ion-label slot="start">Nv. 1</ion-label>
+              <ion-label slot="end">Nv. 20</ion-label>
+            </ion-range>
+            <div class="proficiencia-chips">
+              @for (item of tabelaProficiencia; track item.nivel) {
+                <ion-chip outline="true" color="medium">
+                  <ion-label>{{ item.nivel }}: <strong>{{ item.bonus }}</strong></ion-label>
+                </ion-chip>
+              }
+            </div>
+          </div>
+
+          <h3>Habilidades e Perícias</h3>
+          <p>
+            Jogadores são incentivados a propor o uso de habilidades alternativas
+            quando apresentarem uma justificativa narrativa ou lógica coerente (por
+            exemplo, usar <em>Caligrafia e Redação</em> em vez de
+            <em>Falsificação</em> para forjar um documento conforme o contexto).
+          </p>
+
+          <div class="habilidades-grid">
+            @for (grupo of habilidadesEPericias; track grupo.nome) {
+              <div class="habilidade-card">
+                <h4>{{ grupo.nome }}</h4>
+                <ul>
+                  @for (pericia of grupo.pericias; track pericia.nome) {
+                    <li>
+                      <strong>{{ pericia.nome }}:</strong> {{ pericia.descricao }}
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <!-- CAPÍTULO 04: SUBSISTÊNCIA -->
+    @if (mostrarCapitulo('subsistencia')) {
+      <ion-card id="cap-subsistencia" class="capitulo-card">
+        <ion-card-header>
+          <ion-card-subtitle>Capítulo 04</ion-card-subtitle>
+          <ion-card-title>Como Deve Viver e Subsistir o Guerrilheiro Urbano</ion-card-title>
+        </ion-card-header>
+        <ion-card-content class="texto-livro">
+          <p>
+            O guerrilheiro urbano deve saber como viver entre as pessoas e se
+            cuidar para não aparentar ser estranho ou distante da vida normal da
+            cidade. Não deve usar roupas diferentes das que outras pessoas
+            utilizam.
+          </p>
+          <p>
+            Roupas caras e elaboradas para os homens ou para as mulheres podem ser
+            um impedimento para o guerrilheiro urbano, caso seu trabalho o leve a
+            bairros onde este tipo de roupa não seja comum. O mesmo serve se o
+            trabalho for na ala inversa.
+          </p>
+          <p>
+            O guerrilheiro urbano tem que viver do seu trabalho ou atividade
+            profissional; se é conhecido ou procurado pela polícia, se está
+            sentenciado ou sob liberdade condicional, tem que viver
+            clandestinamente. Sob tais condições, não pode revelar suas atividades
+            a ninguém, já que isso é sempre e unicamente de responsabilidade da
+            organização revolucionária à qual pertence.
+          </p>
+          <p>
+            Deve possuir grande capacidade de observação, estar bem informado a
+            respeito de tudo — em particular dos movimentos de seu inimigo —,
+            manter-se constantemente alerta e ter grande conhecimento sobre a área
+            em que vive, opera ou através da qual se movimenta.
+          </p>
+          <blockquote>
+            Defender sua identidade é parte crucial do dever de um guerrilheiro
+            urbano. Uma vez sob a mira de investigações, o guerrilheiro pode pôr em
+            risco todo o seu grupo.
+          </blockquote>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <!-- CAPÍTULO 05: ARMAS -->
+    @if (mostrarCapitulo('armas')) {
+      <ion-card id="cap-armas" class="capitulo-card">
+        <ion-card-header>
+          <ion-card-subtitle>Capítulo 05</ion-card-subtitle>
+          <ion-card-title>As Armas do Guerrilheiro Urbano</ion-card-title>
+        </ion-card-header>
+        <ion-card-content class="texto-livro">
+          <p>
+            As armas do guerrilheiro urbano são, idealmente, armas leves,
+            facilmente trocadas, usualmente capturadas do inimigo, compradas ou
+            feitas no momento. Armas leves têm a vantagem do fácil manejo e fácil
+            transporte, caracterizando-se geralmente por canos curtos.
+          </p>
+          <p>
+            As armas automáticas e semiautomáticas aumentam consideravelmente o
+            poder de fogo, embora exijam treino para evitar desperdício de munição.
+            A arma básica de apoio do grupo de tiro é a metralhadora leve (como a
+            <strong>INA</strong>), manejada por um bom atirador, enquanto os
+            demais componentes portam <strong>revólveres calibre .38</strong> (arma
+            padrão) ou <strong>.32</strong>. Espingardas de cano curto são úteis a
+            curtas distâncias, e armas de cano longo (FAL, Mauser, Winchester)
+            exigem mais cautela no transporte.
+          </p>
+          <p>
+            Granadas de mão, bombas de fumaça, armas caseiras, oficinas com torno
+            mecânico e metalurgia fazem parte da autonomia do grupo. O grupo de
+            fogo que utiliza armas uniformes e munições padronizadas alcança maior
+            eficiência operacional.
+          </p>
+
+          <h3>Tabela de Armas</h3>
+          <div class="tabela-scroll">
+            <table class="tabela-regras">
+              <thead>
+                <tr>
+                  <th>Nome e modelo</th>
+                  <th>Calibre</th>
+                  <th>Tipo</th>
+                  <th>Modos</th>
+                  <th>Categoria</th>
+                  <th>Carregador</th>
+                  <th>Dano</th>
+                  <th>Munição</th>
+                  <th>Alcance</th>
+                  <th>NCr$</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (arma of tabelaArmas; track arma.nome) {
+                  <tr>
+                    <td><strong>{{ arma.nome }}</strong></td>
+                    <td>{{ arma.calibre }}</td>
+                    <td>{{ arma.tipo }}</td>
+                    <td>{{ arma.modos }}</td>
+                    <td>{{ arma.categoria }}</td>
+                    <td>{{ arma.carregador }}</td>
+                    <td class="col-dano">{{ arma.dano }}</td>
+                    <td>{{ arma.municao }}</td>
+                    <td>{{ arma.alcance }}</td>
+                    <td class="col-preco">{{ arma.preco }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="regras-grid ion-margin-top">
+            <div class="regra-box">
+              <strong>Modos de Disparo</strong>
+              <ul class="lista-compacta">
+                @for (m of modosDisparo; track m.modo) {
+                  <li><strong>{{ m.modo }}:</strong> {{ m.regra }}</li>
+                }
+              </ul>
+            </div>
+            <div class="regra-box">
+              <strong>Faixas de Alcance</strong>
+              <ul class="lista-compacta">
+                @for (a of regrasAlcance; track a.faixa) {
+                  <li><strong>{{ a.faixa }}:</strong> {{ a.efeito }}</li>
+                }
+              </ul>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <!-- CAPÍTULO 06: O GRUPO DE FOGO -->
+    @if (mostrarCapitulo('grupo-de-fogo')) {
+      <ion-card id="cap-grupo-de-fogo" class="capitulo-card">
+        <ion-card-header>
+          <ion-card-subtitle>Capítulo 06</ion-card-subtitle>
+          <ion-card-title>O Grupo de Fogo</ion-card-title>
+        </ion-card-header>
+        <ion-card-content class="texto-livro">
+          <p>
+            Para poder funcionar, o guerrilheiro urbano organiza-se em pequenos
+            grupos, dirigidos e coordenados por uma ou duas pessoas: isto é o que
+            constitui um <strong>grupo de fogo</strong>.
+          </p>
+          <p>
+            Quando existem tarefas planejadas pelo comando estratégico, estas
+            tomam preferência. Mas não existe grupo de fogo sem iniciativa própria:
+            evita-se qualquer rigidez hierárquica para garantir máxima autonomia e
+            velocidade de resposta. Nenhum grupo de fogo pode permanecer inativo
+            esperando ordens "de cima" — sua obrigação é atuar.
+          </p>
+          <p>
+            A organização funciona como uma rede descentralizada de grupos de fogo
+            e coordenações entre eles. Seu grupo deve manter um ou mais
+            <strong>aparelhos</strong> onde serão armazenados suprimentos, feitos
+            encontros e abrigados militantes que vivem na clandestinidade.
+          </p>
+
+          <h3>Composição Recomendada do Grupo</h3>
+          <ul class="lista-destaque">
+            <li>Um bom motorista de fuga</li>
+            <li>Um atirador experiente</li>
+            <li>Um mecânico com noções de elétrica</li>
+            <li>Um estudante ou intelectual político</li>
+            <li>Alguém capaz de prestar assistência médica (mesmo básica)</li>
+            <li>Um ou dois líderes/coordenadores</li>
+          </ul>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <!-- CAPÍTULO 07: LOGÍSTICA (MDAME) -->
+    @if (mostrarCapitulo('logistica')) {
+      <ion-card id="cap-logistica" class="capitulo-card">
+        <ion-card-header>
+          <ion-card-subtitle>Capítulo 07</ion-card-subtitle>
+          <ion-card-title>A Logística do Guerrilheiro Urbano (MDAME)</ion-card-title>
+        </ion-card-header>
+        <ion-card-content class="texto-livro">
+          <p>
+            Para o guerrilheiro urbano, que começa do nada e não tem apoio no
+            princípio, a logística é expressa pela fórmula <strong>MDAME</strong>:
+          </p>
+          <div class="mdame-grid">
+            <div class="mdame-pill"><strong>M</strong><span>Mecanização</span></div>
+            <div class="mdame-pill"><strong>D</strong><span>Dinheiro</span></div>
+            <div class="mdame-pill"><strong>A</strong><span>Armas</span></div>
+            <div class="mdame-pill"><strong>M</strong><span>Munições</span></div>
+            <div class="mdame-pill"><strong>E</strong><span>Explosivo</span></div>
+          </div>
+          <p>
+            A logística revolucionária toma a mecânica como uma de suas bases, e a
+            mecânica é inseparável do motorista. Sem um motorista preparado,
+            automóveis e equipamentos tornam-se objetos mortos. Todo bom
+            guerrilheiro urbano precisa saber dirigir bem e conhecer o terreno, os
+            aparelhos e os guias para armazenar e transportar suprimentos mesmo sob
+            vigilância e bloqueios.
+          </p>
+
+          <h3>Oficina Completa (Total: 4.000 NCr$)</h3>
+          <div class="tabela-scroll">
+            <table class="tabela-regras">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Descrição</th>
+                  <th>Preço (NCr$)</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of tabelaOficina; track item.nome) {
+                  <tr>
+                    <td><strong>{{ item.nome }}</strong></td>
+                    <td>{{ item.descricao }}</td>
+                    <td class="col-preco">{{ item.preco }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Referência de Veículos — Tabela Volkswagen (Jan/1970)</h3>
+          <p class="nota-tabela">
+            Preços históricos de referência publicados no Jornal do Brasil
+            (12/01/1970, tabela São Paulo).
+          </p>
+          <div class="tabela-scroll">
+            <table class="tabela-regras">
+              <thead>
+                <tr>
+                  <th>Modelo</th>
+                  <th>Categoria</th>
+                  <th>Preço de época</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (v of tabelaVeiculos; track v.modelo) {
+                  <tr>
+                    <td><strong>{{ v.modelo }}</strong></td>
+                    <td>{{ v.categoria }}</td>
+                    <td class="col-preco">{{ v.preco }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Referência de Galpões e Imóveis (Classificados de Época)</h3>
+          <div class="tabela-scroll">
+            <table class="tabela-regras">
+              <thead>
+                <tr>
+                  <th>Localização</th>
+                  <th>Tipo</th>
+                  <th>Detalhes</th>
+                  <th>Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (imovel of tabelaImoveis; track imovel.local) {
+                  <tr>
+                    <td><strong>{{ imovel.local }}</strong></td>
+                    <td>{{ imovel.tipo }}</td>
+                    <td>{{ imovel.detalhes }}</td>
+                    <td class="col-preco">{{ imovel.preco }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <!-- CAPÍTULO 08: ESCOLA PARA SELECIONAR O GUERRILHEIRO -->
+    @if (mostrarCapitulo('escola')) {
+      <ion-card id="cap-escola" class="capitulo-card">
+        <ion-card-header>
+          <ion-card-subtitle>Capítulo 08</ion-card-subtitle>
+          <ion-card-title>Guerrilha Urbana, Escola para Selecionar o Guerrilheiro</ion-card-title>
+        </ion-card-header>
+        <ion-card-content class="texto-livro">
+          <p>
+            A revolução é um fenômeno social que depende das pessoas, das armas e
+            dos recursos. Sem pessoas preparadas, armas e recursos não têm uso nem
+            valor. Os militantes precisam de duas qualidades básicas:
+          </p>
+          <ul class="lista-destaque">
+            <li><strong>Motivação político-revolucionária;</strong></li>
+            <li><strong>Preparação técnico-revolucionária.</strong></li>
+          </ul>
+          <p>
+            Os quadros que compõem essa aliança vêm de diferentes setores da
+            sociedade brasileira, cada um contribuindo com experiências próprias:
+          </p>
+          <div class="setores-grid">
+            <div class="regra-box">
+              <strong>Trabalhadores</strong>
+              <p>Conhecimento da esfera industrial, manutenção, sabotagem, organização de greves e paradas em fábricas.</p>
+            </div>
+            <div class="regra-box">
+              <strong>Camponeses</strong>
+              <p>Conhecimento profundo da terra, pontos de apoio rurais, esconderijos, rotas, suprimentos e informação no campo.</p>
+            </div>
+            <div class="regra-box">
+              <strong>Estudantes</strong>
+              <p>Energia, ruptura de regras e rápida adaptação técnica e organizacional após perseguições e expulsões nas escolas.</p>
+            </div>
+            <div class="regra-box">
+              <strong>Intelectuais</strong>
+              <p>Vanguarda contra atos arbitrários e injustiças sociais, com grande capacidade de difusão política e cultural.</p>
+            </div>
+            <div class="regra-box">
+              <strong>Sacerdotes</strong>
+              <p>Habilidade especial de comunicação e vínculo direto com trabalhadores, camponeses e famílias populares.</p>
+            </div>
+            <div class="regra-box">
+              <strong>Mulheres Brasileiras</strong>
+              <p>Espírito lutador e tenacidade em igualdade de responsabilidade e eficiência em todas as funções da célula: combate, logística, comunicação, direção, inteligência e propaganda.</p>
+            </div>
+          </div>
+
+          <h3>Próximos Capítulos em Desenvolvimento</h3>
+          <div class="todos-chips">
+            @for (todo of todosPlanejados; track todo) {
+              <ion-chip outline="true" color="medium">
+                <ion-label>Em breve: {{ todo }}</ion-label>
+              </ion-chip>
+            }
+          </div>
+        </ion-card-content>
+      </ion-card>
+    }
+  </div>
 </ion-content>
