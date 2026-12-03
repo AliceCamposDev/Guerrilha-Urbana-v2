@@ -85,6 +85,19 @@
         </ion-list>
 
         <ion-list id="account-list">
+          @if (canInstallPwa()) {
+            <ion-menu-toggle auto-hide="false">
+              <ion-item button lines="none" detail="false" (click)="instalarApp()">
+                <ion-icon
+                  aria-hidden="true"
+                  slot="start"
+                  ios="download-outline"
+                  md="download-sharp"
+                ></ion-icon>
+                <ion-label>Instalar App</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
+          }
           <ion-menu-toggle auto-hide="false">
             <ion-item button lines="none" detail="false" (click)="logout()">
               <ion-icon

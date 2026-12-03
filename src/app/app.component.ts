@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { AlertController, MenuController } from '@ionic/angular/lazy';
@@ -11,6 +11,8 @@ import {
   bookmarkSharp,
   documentOutline,
   documentSharp,
+  downloadOutline,
+  downloadSharp,
   libraryOutline,
   librarySharp,
   logOutOutline,
@@ -23,6 +25,11 @@ import {
   Personagem,
   PersonagensService,
 } from './services/personagens.service';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 @Component({
   selector: 'app-root',
@@ -53,6 +60,8 @@ export class AppComponent {
   protected readonly isOnFichaRoute = computed(() =>
     this.currentUrl().startsWith('/ficha'),
   );
+  private deferredInstallPrompt: BeforeInstallPromptEvent | null = null;
+  protected readonly canInstallPwa = signal(false);
 
   protected readonly appPages = [
     { title: 'Nova Ficha', url: '/ficha', icon: 'document' },
@@ -73,8 +82,32 @@ export class AppComponent {
       'bookmark-sharp': bookmarkSharp,
       'log-out-outline': logOutOutline,
       'log-out-sharp': logOutSharp,
+      'download-outline': downloadOutline,
+      'download-sharp': downloadSharp,
       'trash-outline': trashOutline,
     });
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('beforeinstallprompt', (event: Event) => {
+        event.preventDefault();
+        this.deferredInstallPrompt = event as BeforeInstallPromptEvent;
+        this.canInstallPwa.set(true);
+      });
+      window.addEventListener('appinstalled', () => {
+        this.deferredInstallPrompt = null;
+        this.canInstallPwa.set(false);
+      });
+    }
+  }
+
+  async instalarApp(): Promise<void> {
+    if (!this.deferredInstallPrompt) {
+      return;
+    }
+    await this.deferredInstallPrompt.prompt();
+    await this.deferredInstallPrompt.userChoice;
+    this.deferredInstallPrompt = null;
+    this.canInstallPwa.set(false);
   }
 
   protected isPageSelected(url: string): boolean {

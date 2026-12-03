@@ -11,6 +11,8 @@
     "prebuild": "npm run env",
     "build": "ng build",
     "deploy": "npm run build && firebase deploy --only hosting",
+    "cap:sync": "npm run build && npx cap sync",
+    "android:open": "npx cap open android",
     "prewatch": "npm run env",
     "watch": "ng build --watch --configuration development",
     "pretest": "npm run env",
